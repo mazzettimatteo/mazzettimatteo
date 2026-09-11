@@ -1,5 +1,5 @@
 <div data-importer="image" align="center">
-  <img data-importer="image" height="150" src="imgs/mazzo_stickman.jpg"  />
+  <img data-importer="image" height="150" src="imgs/drawings/mazzo_stickman_laptop.jpg"  />
 </div>
 
 
