@@ -1,35 +1,49 @@
-[![Typing SVG](https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=25&pause=1000&color=F2A5B0&width=435&lines=Matteo+Mazzetti;mazzetti.matteo.ita%40gmail.com)](https://git.io/typing-svg)
+<div data-importer="image" align="center">
+  <img data-importer="image" height="150" src="imgs/mazzo_stickman.jpg"  />
+</div>
 
 
-```python
-class Developer:
-   def __init__(self):
-      self.name = "Matteo Mazzetti"
-      self.role = "CS Student @ Unibo"
-      self.languages = ["en_US", "it_IT"]
-      self.email = "mazzetti.matteo.ita@gmail.com"
-        
-   def defineNotation(self):
-      print("I'm a camelCase enthusiast!")
+###
 
-me = Developer()
-me.defineNotation()
-```
-![About Me](./bio.svg)
+<h1 data-importer="text" align="center">hellou</h1>
 
-<p align="center">
-  <img src="imgs/CPP.svg" height="80" width="80" />
-  <img src="imgs/Java-Light.svg" height="80" width="80" />
-  <img src="imgs/Python-Light.svg" height="80" width="80" />
-  <img src="imgs/HTML.svg" height="80" width="80" />
-  <img src="imgs/CSS.svg" height="80" width="80" />
-  <img src="imgs/JavaScript.svg" height="80" width="80" />
-  <img src="imgs/Git.svg" height="80" width="80" />
-  <img src="imgs/Debian-Light.svg" height="80" width="80" />
-  <img src="imgs/Windows-Light.svg" height="80" width="80" />
-  <img src="imgs/VIM-Light.svg" height="80" width="80" />
-  <img src="imgs/VSCode-Light.svg" height="80" width="80" />
+###
+
+<h3 data-importer="text" align="left">About Me</h3>
+
+###
+
+<p data-importer="text" align="left">
+I'm Matteo, a CS Student @ Unibo.
+<br>- I'm currently learning Scala;
+<br>- The last project I worked on was ArtAround, a full stack web app;
 </p>
+
+###
+
+
+<h3 data-importer="text" align="left">Contacts</h3>
+<p data-importer="text" align="left">
+You can reach me using:
+<br>- Email: mazzetti.matteo.ita@gmail.com;
+<br>- Instagram: @il.mazzo.di.carte;
+<br>- Telegram: @shaosonomazzo;
+</p>
+
+###
+
+<h3 data-importer="text" align="left">Languages and techs</h3>
+
+###
+
+<div data-importer="techs" align="left">
+  <img src="imgs/techs/c.png" height="40"/>
+  <img src="imgs/techs/cpp.png" height="40"/>
+  <img src="imgs/techs/css.png" height="40"/>
+  <img src="imgs/techs/html.png" height="40"/>
+  <img src="imgs/techs/javascript.png" height="40"/>
+  <img src="imgs/techs/python.png" height="40"/>
+</div>
 
 
 
