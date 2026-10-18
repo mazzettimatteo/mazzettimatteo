@@ -15,7 +15,7 @@
 
 <p data-importer="text" align="left">
 I'm Matteo, a CS Student @ Unibo.
-<br>- I'm currently learning Scala;
+<br>- I'm currently learning Scala and Jolie;
 <br>- The last project I worked on was ArtAround, a full stack web app;
 </p>
 
@@ -26,7 +26,6 @@ I'm Matteo, a CS Student @ Unibo.
 <p data-importer="text" align="left">
 You can reach me using:
 <br>- Email: mazzetti.matteo.ita@gmail.com;
-<br>- Instagram: @il.mazzo.di.carte;
 <br>- Telegram: @shaosonomazzo;
 </p>
 
