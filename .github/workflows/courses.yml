@@ -17,12 +17,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # Cerca nel README ogni "imgs/courses/NOME.svg" e crea le immagini mancanti
-      - name: Genera gli SVG mancanti
+      # Cerca nel README ogni "imgs/courses/NOME.svg" e crea o aggiorna l'immagine
+      - name: Genera gli SVG
         shell: python
         run: |
           import random, re
           from pathlib import Path
+
+          COLORI = ["048BA8", "F18F01", "99C24D", "7D4F50", "776885", "58355E"]
+
+          def larghezza(c):  # larghezza approssimata in Helvetica bold 18px
+              if c in "-.ijl": return 6
+              if c in "MWmw": return 16
+              return 13 if c.isupper() else 10.5
 
           out = Path("imgs/courses")
           out.mkdir(parents=True, exist_ok=True)
@@ -30,20 +37,26 @@ jobs:
 
           for nome in sorted(set(re.findall(r"imgs/courses/([\w.-]+)\.svg", readme))):
               file = out / f"{nome}.svg"
-              if file.exists():
-                  continue  # il colore resta quello estratto la prima volta
-              w = len(nome) * 11 + 32
-              # tinta casuale, luminosita' bassa: il bianco resta leggibile
-              colore = f"hsl({random.randrange(360)}, 65%, 35%)"
+              # se l'immagine esiste gia' con un colore della lista, lo mantiene
+              vecchio = file.read_text(encoding="utf-8") if file.exists() else ""
+              trovato = re.search(r'fill="#([0-9A-F]{6})"', vecchio)
+              if trovato and trovato[1] in COLORI:
+                  colore = trovato[1]
+              else:
+                  colore = random.choice(COLORI)
+              w = round(sum(map(larghezza, nome))) + 28
+              # testo a filo del bordo inferiore; con g, p, q, _ ecc. si alza
+              # di 4px per non tagliare la parte sotto la linea di base
+              y = 36 if re.search(r"[gjpqyQ_]", nome) else 39.6
               file.write_text(
                   f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="40" viewBox="0 0 {w} 40">'
-                  f'<rect width="{w}" height="40" rx="6" fill="{colore}"/>'
-                  f'<text x="50%" y="50%" dy=".35em" text-anchor="middle" fill="#fff" '
-                  f'font-family="Consolas, Menlo, monospace" font-size="18" font-weight="bold">{nome}</text>'
+                  f'<rect width="{w}" height="40" fill="#{colore}"/>'
+                  f'<text x="50%" y="{y}" text-anchor="middle" fill="#fff" '
+                  f'font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold">{nome}</text>'
                   f'</svg>\n',
                   encoding="utf-8",
               )
-              print("creata", file)
+              print(file, colore)
 
       - name: Commit
         run: |
