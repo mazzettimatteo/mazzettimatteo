@@ -38,10 +38,11 @@ You can reach me using:
 <div data-importer="techs" align="left">
   <img src="imgs/techs/c.png" height="40"/>
   <img src="imgs/techs/cpp.png" height="40"/>
-  <img src="imgs/techs/css.png" height="40"/>
-  <img src="imgs/techs/html.png" height="40"/>
-  <img src="imgs/techs/javascript.png" height="40"/>
   <img src="imgs/techs/python.png" height="40"/>
+  <img src="imgs/techs/r.png" height="40"/>
+    <img src="imgs/techs/javascript.png" height="40"/>
+   <img src="imgs/techs/css.png" height="40"/>
+  <img src="imgs/techs/html.png" height="40"/>
 </div>
 
 
