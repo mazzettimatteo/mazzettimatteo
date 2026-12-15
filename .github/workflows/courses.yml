@@ -7,7 +7,6 @@ on:
       - .github/workflows/courses.yml
       - scripts/genera_corsi.py
       - fonts/**
-      - imgs/drawings/boxes/**
   workflow_dispatch:
 
 permissions:

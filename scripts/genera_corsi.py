@@ -1,103 +1,74 @@
-"""Crea le immagini dei corsi: un rettangolo disegnato a mano con sopra il nome.
+"""Crea le immagini dei corsi: il nome scritto e sottolineato a mano.
 
-Per ogni "imgs/courses/NOME.png" citato nel README crea quel file.
-La cartella imgs/courses contiene solo immagini generate: quelle che il
-README non cita piu' vengono cancellate.
+Per ogni "imgs/courses/NOME.png" citato nel README crea quel file, con lo
+sfondo trasparente. La cartella imgs/courses contiene solo immagini generate:
+quelle che il README non cita piu' vengono cancellate.
 
 In locale: pip install pillow && python scripts/genera_corsi.py
 """
-import random
 import re
 import sys
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
-from PIL.PngImagePlugin import PngInfo
 
 RADICE = Path(__file__).resolve().parent.parent
 README = RADICE / "README.md"
-SFONDI = RADICE / "imgs/drawings/boxes"
 FONT = RADICE / "fonts/GrafiaMatteo-Regular.ttf"
 USCITA = RADICE / "imgs/courses"
 
-COLORE_TESTO = "#D41111"
-ALTEZZA = 160          # px; nel README si vede a 80, quindi resta nitida
-MAX_LARGHEZZA = 0.80   # parte del rettangolo disegnato che il testo puo' occupare
-MAX_ALTEZZA = 0.60
+COLORE = "#D41111"
+DIMENSIONE = 200                  # px del font; nel README l'immagine viene rimpicciolita
+STACCO = DIMENSIONE * 12 // 100   # spazio tra il nome e la linea
+MARGINE = DIMENSIONE * 15 // 100  # spazio vuoto a sinistra e a destra
+
+font = ImageFont.truetype(str(FONT), DIMENSIONE)
 
 
-def carica_sfondo(nome):
-    img = Image.open(SFONDI / nome).convert("RGBA")
-    # toglie il margine trasparente, cosi' il centro e' quello del disegno
-    visibile = img.getchannel("A").point(lambda a: 255 if a > 16 else 0).getbbox()
-    if visibile:
-        img = img.crop(visibile)
-    return img.resize((round(img.width * ALTEZZA / img.height), ALTEZZA), Image.LANCZOS)
+def disegna(testo):
+    """Il testo su fondo trasparente, con la linea di base a y = 2 * DIMENSIONE."""
+    img = Image.new("RGBA", (DIMENSIONE * (len(testo) + 2), DIMENSIONE * 3), COLORE + "00")
+    ImageDraw.Draw(img).text((DIMENSIONE, DIMENSIONE * 2), testo, font=font, fill=COLORE, anchor="ls")
+    return img
 
 
-def area_disegnata(img):
-    """Il riquadro (x0, y0, x1, y1) del tratto scuro, senza il margine intorno."""
-    su_bianco = Image.alpha_composite(Image.new("RGBA", img.size, "white"), img).convert("L")
-    return su_bianco.point(lambda v: 255 if v < 110 else 0).getbbox() or (0, 0, *img.size)
+def ritaglia(img):
+    return img.crop(img.getchannel("A").getbbox())
 
 
-def scegli_sfondi(corsi, disponibili):
-    """Ogni corso tiene il suo rettangolo; ai nuovi ne tocca uno a caso non usato."""
-    scelti = {}
-    for corso in corsi:
-        file = USCITA / f"{corso}.png"
-        if file.exists():
-            with Image.open(file) as img:
-                sfondo = img.info.get("sfondo")
-            if sfondo in disponibili:
-                scelti[corso] = sfondo
-    for corso in corsi:
-        if corso not in scelti:
-            usi = list(scelti.values())
-            minimo = min(usi.count(s) for s in disponibili)
-            scelti[corso] = random.choice([s for s in disponibili if usi.count(s) == minimo])
-    return scelti
-
-
-def disegna_testo(testo, dimensione):
-    """Il testo su fondo trasparente, ritagliato esattamente sui tratti."""
-    font = ImageFont.truetype(str(FONT), dimensione)
-    strato = Image.new("RGBA", (dimensione * (len(testo) + 2), dimensione * 3), COLORE_TESTO + "00")
-    ImageDraw.Draw(strato).text((dimensione, dimensione), testo, font=font, fill=COLORE_TESTO)
-    return strato.crop(strato.getchannel("A").getbbox())
-
-
-def dimensione_massima(testo, sfondo):
-    x0, y0, x1, y1 = area_disegnata(sfondo)
-    scritta = disegna_testo(testo, 200)
-    return int(200 * min((x1 - x0) * MAX_LARGHEZZA / scritta.width,
-                         (y1 - y0) * MAX_ALTEZZA / scritta.height))
+def linea(larghezza):
+    """Il tuo trattino basso allungato: si stira solo il centro, non le punte."""
+    tratto = ritaglia(disegna("_"))
+    punta, alto = tratto.height, tratto.height
+    centro = tratto.crop((punta, 0, tratto.width - punta, alto))
+    img = Image.new("RGBA", (larghezza, alto), COLORE + "00")
+    img.paste(tratto.crop((0, 0, punta, alto)), (0, 0))
+    img.paste(centro.resize((larghezza - 2 * punta, alto), Image.BICUBIC), (punta, 0))
+    img.paste(tratto.crop((tratto.width - punta, 0, tratto.width, alto)), (larghezza - punta, 0))
+    return img
 
 
 def main():
     corsi = sorted(set(re.findall(r"imgs/courses/([\w.-]+)\.png", README.read_text(encoding="utf-8"))))
     if not corsi:
         sys.exit("Nel README non c'e' nessun imgs/courses/NOME.png")
-    disponibili = sorted(f.name for f in SFONDI.glob("rettangolo_*.png"))
-    if not disponibili:
-        sys.exit(f"Nessun rettangolo_XX.png in {SFONDI.relative_to(RADICE)}")
-
     USCITA.mkdir(parents=True, exist_ok=True)
-    scelti = scegli_sfondi(corsi, disponibili)
-    immagini = {c: carica_sfondo(s) for c, s in scelti.items()}
-    # stessa dimensione del testo per tutti: la decide il nome che ci sta piu' stretto
-    dimensione = min(dimensione_massima(c, i) for c, i in immagini.items())
 
+    immagini = {}
     for corso in corsi:
-        img = immagini[corso]
-        scritta = disegna_testo(corso, dimensione)
-        x0, y0, x1, y1 = area_disegnata(img)
-        img.alpha_composite(scritta, ((x0 + x1 - scritta.width) // 2,
-                                      (y0 + y1 - scritta.height) // 2))
-        info = PngInfo()
-        info.add_text("sfondo", scelti[corso])  # per ritrovarlo la prossima volta
-        img.save(USCITA / f"{corso}.png", pnginfo=info)
-        print(f"{corso}: {scelti[corso]}")
+        scritta = disegna(corso)
+        x0, _, x1, _ = scritta.getchannel("A").getbbox()
+        scritta.alpha_composite(linea(x1 - x0), (x0, DIMENSIONE * 2 + STACCO))
+        immagini[corso] = scritta
+
+    # stesso taglio in alto e in basso per tutti, cosi' nomi e linee sono allineati
+    riquadri = {c: i.getchannel("A").getbbox() for c, i in immagini.items()}
+    alto = min(r[1] for r in riquadri.values())
+    basso = max(r[3] for r in riquadri.values())
+    for corso, img in immagini.items():
+        x0, _, x1, _ = riquadri[corso]
+        img.crop((x0 - MARGINE, alto, x1 + MARGINE, basso)).save(USCITA / f"{corso}.png")
+        print("creata", corso)
 
     for file in USCITA.iterdir():
         if file.suffix in {".png", ".svg"} and not (file.suffix == ".png" and file.stem in corsi):
