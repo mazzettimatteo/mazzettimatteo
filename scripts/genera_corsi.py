@@ -21,8 +21,8 @@ FONT = RADICE / "fonts/GrafiaMatteo-Regular.ttf"
 USCITA = RADICE / "imgs/courses"
 
 COLORE_TESTO = "#D41111"
-ALTEZZA = 160          # px; nel README si vede a 40, quindi resta nitida
-MAX_LARGHEZZA = 0.80   # parte del rettangolo che il testo puo' occupare
+ALTEZZA = 160          # px; nel README si vede a 80, quindi resta nitida
+MAX_LARGHEZZA = 0.80   # parte del rettangolo disegnato che il testo puo' occupare
 MAX_ALTEZZA = 0.60
 
 
@@ -33,6 +33,12 @@ def carica_sfondo(nome):
     if visibile:
         img = img.crop(visibile)
     return img.resize((round(img.width * ALTEZZA / img.height), ALTEZZA), Image.LANCZOS)
+
+
+def area_disegnata(img):
+    """Il riquadro (x0, y0, x1, y1) del tratto scuro, senza il margine intorno."""
+    su_bianco = Image.alpha_composite(Image.new("RGBA", img.size, "white"), img).convert("L")
+    return su_bianco.point(lambda v: 255 if v < 110 else 0).getbbox() or (0, 0, *img.size)
 
 
 def scegli_sfondi(corsi, disponibili):
@@ -62,9 +68,10 @@ def disegna_testo(testo, dimensione):
 
 
 def dimensione_massima(testo, sfondo):
+    x0, y0, x1, y1 = area_disegnata(sfondo)
     scritta = disegna_testo(testo, 200)
-    return int(200 * min(sfondo.width * MAX_LARGHEZZA / scritta.width,
-                         sfondo.height * MAX_ALTEZZA / scritta.height))
+    return int(200 * min((x1 - x0) * MAX_LARGHEZZA / scritta.width,
+                         (y1 - y0) * MAX_ALTEZZA / scritta.height))
 
 
 def main():
@@ -84,8 +91,9 @@ def main():
     for corso in corsi:
         img = immagini[corso]
         scritta = disegna_testo(corso, dimensione)
-        img.alpha_composite(scritta, ((img.width - scritta.width) // 2,
-                                      (img.height - scritta.height) // 2))
+        x0, y0, x1, y1 = area_disegnata(img)
+        img.alpha_composite(scritta, ((x0 + x1 - scritta.width) // 2,
+                                      (y0 + y1 - scritta.height) // 2))
         info = PngInfo()
         info.add_text("sfondo", scelti[corso])  # per ritrovarlo la prossima volta
         img.save(USCITA / f"{corso}.png", pnginfo=info)
