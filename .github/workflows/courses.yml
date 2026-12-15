@@ -1,0 +1,55 @@
+# Da salvare in .github/workflows/courses.yml
+name: Immagini dei corsi
+
+on:
+  push:
+    paths:
+      - README.md
+      - .github/workflows/courses.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  genera:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Cerca nel README ogni "imgs/courses/NOME.svg" e crea le immagini mancanti
+      - name: Genera gli SVG mancanti
+        shell: python
+        run: |
+          import random, re
+          from pathlib import Path
+
+          out = Path("imgs/courses")
+          out.mkdir(parents=True, exist_ok=True)
+          readme = Path("README.md").read_text(encoding="utf-8")
+
+          for nome in sorted(set(re.findall(r"imgs/courses/([\w.-]+)\.svg", readme))):
+              file = out / f"{nome}.svg"
+              if file.exists():
+                  continue  # il colore resta quello estratto la prima volta
+              w = len(nome) * 11 + 32
+              # tinta casuale, luminosita' bassa: il bianco resta leggibile
+              colore = f"hsl({random.randrange(360)}, 65%, 35%)"
+              file.write_text(
+                  f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="40" viewBox="0 0 {w} 40">'
+                  f'<rect width="{w}" height="40" rx="6" fill="{colore}"/>'
+                  f'<text x="50%" y="50%" dy=".35em" text-anchor="middle" fill="#fff" '
+                  f'font-family="Consolas, Menlo, monospace" font-size="18" font-weight="bold">{nome}</text>'
+                  f'</svg>\n',
+                  encoding="utf-8",
+              )
+              print("creata", file)
+
+      - name: Commit
+        run: |
+          git add imgs/courses
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Genera immagini dei corsi"
+          git push

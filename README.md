@@ -47,3 +47,12 @@ You can reach me using:
 
 
 
+###
+
+<h3 data-importer="text" align="left">University courses</h3>
+
+###
+
+<div data-importer="courses-repos" align="left">
+   <a href="https://github.com/mazzettimatteo/CS26"><img src="imgs/courses/CS26.svg" height="40" alt="CS26"/></a>
+</div>
